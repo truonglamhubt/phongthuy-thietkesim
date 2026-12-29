@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trợ Lý Thiết Kế Sim AI & Phong Thủy Số | Nguyễn Trường Lâm - THIETKESIM.VN</title>
+  <link rel="icon" href="https://thietkesim.vn/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            display: ['Syne', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              50: '#fff9e6',
+              100: '#feefc1',
+              200: '#fde48d',
+              300: '#fcd558',
+              400: '#fbc632',
+              500: '#d4af37',
+              600: '#b8860b',
+              700: '#8b6508',
+              800: '#5e4505',
+              900: '#322502',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #000000;
+      color: #f3f4f6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #d4af37 0%, #fde48d 50%, #b8860b 100%);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #050a14; }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.25); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.5); }
+    .msg-content strong { color: #fde48d; font-weight: 700; }
+    .msg-content em { color: #e5e7eb; font-style: italic; }
+    .msg-content ul { list-style: disc; padding-left: 1.25rem; margin: 0.4rem 0; }
+    .msg-content li { margin-bottom: 0.25rem; }
+    .msg-content a { color: #fbc632; text-decoration: underline; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.35s ease-out forwards; }
+  </style>
+</head>
+<body class="font-sans overflow-hidden">
+  <div id="appShell" class="flex h-screen bg-black text-gray-100 overflow-hidden">
+
+    <!-- SIDEBAR CHÂN DUNG CHUYÊN GIA -->
+    <aside id="sidebarPanel" class="hidden lg:flex w-96 flex-col border-r border-gold-500/20 bg-[#050a14] relative overflow-hidden group shadow-[10px_0_30px_rgba(0,0,0,0.5)] shrink-0">
+      <div class="absolute inset-0 z-0">
+        <img
+          src="https://thietkesim.vn/images/webs/thietkesim.vn/1778574550.jpg"
+          alt="Chuyên gia Nguyễn Trường Lâm"
+          referrerpolicy="no-referrer"
+          onerror="this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=600'"
+          class="w-full h-full object-cover object-[right_20%] transition-all duration-1000 scale-100 group-hover:scale-105 grayscale-[0.15] group-hover:grayscale-0"
+        />
+        <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/95"></div>
+        <div class="absolute inset-0 bg-blue-900/10 mix-blend-overlay"></div>
+      </div>
+
+      <!-- Tên Chuyên Gia -->
+      <div class="relative z-10 p-6 lg:p-8 pt-10 lg:pt-12">
+        <div class="border-l-2 border-gold-500/60 pl-4 max-w-[220px]">
+          <p class="text-[8px] tracking-[0.4em] text-gold-400 uppercase font-black opacity-90 mb-1">
+            Chuyên gia thiết kế sim
+          </p>
+          <h1 class="font-serif text-lg lg:text-xl font-bold text-white tracking-[0.08em] leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,1)] uppercase italic">
+            Nguyễn Trường Lâm
+          </h1>
+        </div>
+      </div>
+
+      <!-- Khung Triết lý & Kinh nghiệm -->
+      <div class="mt-auto relative z-10 p-4 lg:p-6 pb-4">
+        <div class="p-4 lg:p-5 rounded-3xl bg-black/75 backdrop-blur-2xl border border-gold-500/20 shadow-[0_-20px_50px_rgba(0,0,0,0.8)] ring-1 ring-white/5">
+          <h3 class="text-[10px] font-bold text-gold-400 mb-3 flex items-center gap-2 uppercase tracking-[0.25em]">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold-500"></i>
+            Triết lý & Kinh nghiệm
+          </h3>
+          <ul class="text-[11px] text-gray-200 space-y-2">
+            <li class="flex gap-2 items-start leading-snug">
+              <span class="w-1.5 h-1.5 rounded-full bg-gold-400 mt-1 shrink-0 shadow-[0_0_8px_rgba(212,175,55,0.9)]"></span>
+              <span class="font-bold text-white uppercase tracking-tight">15 năm kinh nghiệm Thiết kế sim số đẹp.</span>
+            </li>
+            <li class="flex gap-2 items-start leading-snug">
+              <span class="w-1 h-1 rounded-full bg-gold-400/60 mt-1.5 shrink-0"></span>
+              <span class="opacity-90">Tư vấn chuẩn sim - Xây dựng giá trị và hiệu quả vững chắc.</span>
+            </li>
+            <li class="flex gap-2 items-start leading-snug">
+              <span class="w-1 h-1 rounded-full bg-gold-400/60 mt-1.5 shrink-0"></span>
+              <span class="opacity-90">Không chỉ có sim, tôi kiến tạo hình ảnh và thành công.</span>
+            </li>
+            <li class="flex gap-2 items-start leading-snug">
+              <span class="w-1 h-1 rounded-full bg-gold-400/60 mt-1.5 shrink-0"></span>
+              <span class="opacity-90">Giúp bạn chọn sim - đầu tư đúng - thành công.</span>
+            </li>
+            <li class="flex gap-2 items-start leading-snug">
+              <span class="w-1.5 h-1.5 rounded-full bg-gold-500 mt-1 shrink-0 animate-pulse"></span>
+              <span class="italic text-gold-200 font-semibold">Đặc biệt của thiết kế Sim: hiểu con số, nâng cao giá trị.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="flex items-center justify-between mt-4 px-2">
+          <a href="https://thietkesim.vn" target="_blank" rel="noopener" class="flex items-center gap-3 opacity-80 hover:opacity-100 transition">
+            <div class="w-8 h-8 rounded-lg bg-black/50 border border-gold-500/30 flex items-center justify-center overflow-hidden font-serif text-gold-500 text-xs font-bold">
+              <img src="https://thietkesim.vn/favicon.ico" alt="Logo" class="w-full h-full object-contain p-1" onerror="this.remove(); this.parentElement.textContent='L';" />
+            </div>
+            <p class="text-[10px] font-bold text-white tracking-widest font-display uppercase">thietkesim.vn</p>
+          </a>
+          <i data-lucide="sparkles" class="w-4 h-4 text-gold-500 animate-pulse"></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- KHU VỰC LÀM VIỆC CHÍNH -->
+    <main id="mainPanel" class="flex-1 flex flex-col relative w-full max-w-5xl mx-auto border-x border-gold-500/10 bg-[#050a14] min-w-0">
+
+      <!-- HEADER + THANH TAB -->
+      <header class="border-b border-gold-500/15 bg-[#050a14]/95 backdrop-blur-xl sticky top-0 z-20">
+        <div class="flex items-center justify-between px-4 lg:px-8 py-3.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="lg:hidden w-9 h-9 rounded-xl bg-gold-600/10 border border-gold-500/30 flex items-center justify-center overflow-hidden font-serif text-gold-500 font-bold shrink-0">
+              <img src="https://thietkesim.vn/favicon.ico" alt="Logo" class="w-full h-full object-contain p-1" onerror="this.remove(); this.parentElement.textContent='L';" />
+            </div>
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="relative flex h-2 w-2 shrink-0">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                </span>
+                <span class="text-[10px] lg:text-xs text-gold-400 uppercase tracking-[0.22em] font-black truncate">
+                  Chuyên gia Trường Lâm trực tuyến
+                </span>
+              </div>
+              <span class="lg:hidden text-[10px] text-gray-400 truncate">THIETKESIM.VN • 15 năm kinh nghiệm</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 lg:gap-2">
+            <button onclick="openContactModal()" title="Liên hệ trực tiếp Mr. Trường Lâm" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-gold-300 bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/30 rounded-xl transition cursor-pointer">
+              <i data-lucide="phone" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">0941.368.888</span>
+            </button>
+            <button onclick="openInfoModal()" title="Triết lý 3 Trụ Cột Vàng" class="p-2 text-gray-400 hover:text-gold-400 hover:bg-gold-500/10 rounded-xl transition cursor-pointer">
+              <i data-lucide="info" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 TAB CHUYỂN ĐỔI TÍNH NĂNG -->
+        <div class="flex gap-1.5 px-4 lg:px-8 pb-3 overflow-x-auto">
+          <button id="tabBtn-chat" onclick="switchTab('chat')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer whitespace-nowrap bg-gold-500/20 text-gold-300 border border-gold-500/40">
+            <i data-lucide="message-square" class="w-3.5 h-3.5"></i> Hỏi Chuyên gia AI
+          </button>
+          <button id="tabBtn-sim" onclick="switchTab('sim')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer whitespace-nowrap bg-white/5 text-gray-400 border border-white/10 hover:text-gold-300">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Phân tích SĐT
+          </button>
+          <button id="tabBtn-fun" onclick="switchTab('fun')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer whitespace-nowrap bg-white/5 text-gray-400 border border-white/10 hover:text-gold-300">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Bói vui & Thần số
+          </button>
+        </div>
+      </header>
+
+      <!-- ================= TAB 1: CHAT AI ĐA LĨNH VỰC ================= -->
+      <section id="tab-chat" class="flex-1 flex flex-col min-h-0">
+        <div id="chatScroll" class="flex-1 overflow-y-auto p-4 lg:p-8 space-y-6 scroll-smooth">
+          <!-- Gợi ý nhanh -->
+          <div id="quickPrompts" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-2">
+            <button onclick="usePrompt('Lâm thiết kế giúp mình một số sim phù hợp cho kinh doanh và ngoại giao.')" class="p-4 text-left rounded-2xl bg-[#0a192f]/70 border border-gold-500/15 hover:border-gold-500/50 transition flex items-center justify-between group cursor-pointer">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gold-500/10 flex items-center justify-center border border-gold-500/20 shrink-0">
+                  <i data-lucide="star" class="w-4 h-4 text-gold-400"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-white">Thiết kế SIM kinh doanh</div>
+                  <div class="text-[11px] text-gray-400">Tối ưu vị thế, tài chính & nghề nghiệp</div>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-gold-500 opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition"></i>
+            </button>
+
+            <button onclick="switchTab('sim')" class="p-4 text-left rounded-2xl bg-[#0a192f]/70 border border-gold-500/15 hover:border-gold-500/50 transition flex items-center justify-between group cursor-pointer">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gold-500/10 flex items-center justify-center border border-gold-500/20 shrink-0">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-gold-400"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-white">Thẩm định SĐT đang dùng</div>
+                  <div class="text-[11px] text-gray-400">Tra Ngũ hành, 80 Linh Số & thế số đẹp</div>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-gold-500 opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition"></i>
+            </button>
+
+            <button onclick="usePrompt('Mình đang băn khoăn định hướng kinh doanh và quản lý dòng tiền năm nay, Lâm cho mình góc nhìn sắc gọn nhé.')" class="p-4 text-left rounded-2xl bg-[#0a192f]/70 border border-gold-500/15 hover:border-gold-500/50 transition flex items-center justify-between group cursor-pointer">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gold-500/10 flex items-center justify-center border border-gold-500/20 shrink-0">
+                  <i data-lucide="briefcase" class="w-4 h-4 text-gold-400"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-white">Hỏi góc nhìn kinh doanh & đời sống</div>
+                  <div class="text-[11px] text-gray-400">Trợ lý đa ngành: quản trị, tâm lý, đầu tư</div>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-gold-500 opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition"></i>
+            </button>
+
+            <button onclick="switchTab('fun')" class="p-4 text-left rounded-2xl bg-[#0a192f]/70 border border-gold-500/15 hover:border-gold-500/50 transition flex items-center justify-between group cursor-pointer">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gold-500/10 flex items-center justify-center border border-gold-500/20 shrink-0">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-gold-400"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-white">Gieo quẻ hôm nay & Thần số học</div>
+                  <div class="text-[11px] text-gray-400">Khám phá con số chủ đạo hoàn toàn miễn phí</div>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-gold-500 opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition"></i>
+            </button>
+          </div>
+
+          <div id="messagesList" class="space-y-6"></div>
+
+          <!-- Đang gõ -->
+          <div id="typingIndicator" class="hidden">
+            <div class="inline-flex bg-[#0a192f] border border-gold-500/20 px-5 py-4 rounded-3xl rounded-tl-none gap-3 items-center shadow-lg">
+              <div class="flex gap-1.5">
+                <span class="w-2 h-2 bg-gold-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                <span class="w-2 h-2 bg-gold-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                <span class="w-2 h-2 bg-gold-400 rounded-full animate-bounce"></span>
+              </div>
+              <span class="text-xs text-gold-400/90 font-medium italic">Lâm đang thẩm định dịch lý...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Khung nhập tin nhắn + Footer -->
+        <footer class="p-4 lg:px-8 lg:py-5 border-t border-gold-500/15 bg-[#050a14]">
+          <form onsubmit="handleSend(event)" class="relative max-w-3xl mx-auto">
+            <input
+              id="chatInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Hỏi Lâm về thiết kế SIM, phong thủy số hoặc bất kỳ vấn đề nào bạn quan tâm..."
+              class="w-full bg-[#0a192f] border border-gold-500/25 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 rounded-xl py-3.5 pl-5 pr-14 text-sm text-white outline-none placeholder:text-gray-500 transition"
+            />
+            <button
+              id="sendBtn"
+              type="submit"
+              class="absolute right-2 top-1.5 bottom-1.5 aspect-square gold-gradient rounded-lg flex items-center justify-center text-black hover:scale-105 active:scale-95 disabled:opacity-40 transition cursor-pointer shadow-lg"
+            >
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mt-4 gap-3 max-w-3xl mx-auto">
+            <div class="border-l-2 border-gold-500/40 pl-3">
+              <p class="text-[10px] text-gold-500 font-black uppercase tracking-[0.14em] leading-relaxed">
+                Tôi không bán số — Tôi thiết kế sự gắn kết giữa con số và người dùng
+              </p>
+            </div>
+            <div class="text-[9px] text-gray-500 tracking-[0.2em] uppercase font-bold">
+              THIETKESIM.VN • GEMINI AI
+            </div>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ================= TAB 2: PHÂN TÍCH PHONG THỦY SĐT ================= -->
+      <section id="tab-sim" class="hidden flex-1 overflow-y-auto p-4 lg:p-8 space-y-6">
+        <div class="max-w-3xl mx-auto space-y-6">
+          <div class="p-5 lg:p-6 rounded-3xl bg-[#0a192f]/90 border border-gold-500/25 shadow-2xl">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl gold-gradient text-black flex items-center justify-center shrink-0">
+                <i data-lucide="smartphone" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="font-serif text-lg font-bold text-gold-300">Thẩm Định Phong Thủy Số Điện Thoại</h2>
+                <p class="text-xs text-gray-400">Kết hợp "Gốc" (Ngũ hành Nạp Âm, 80 Linh Số, Âm Dương) & "Ngọn" (Thế số hiện đại)</p>
+              </div>
+            </div>
+
+            <form onsubmit="analyzePhone(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-5">
+                <label class="block text-[11px] font-semibold text-gold-300 uppercase tracking-wider mb-1.5">Số điện thoại *</label>
+                <input id="simPhone" type="tel" required placeholder="VD: 0941368888" class="w-full bg-[#050a14] border border-gold-500/30 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-semibold text-gold-300 uppercase tracking-wider mb-1.5">Năm sinh (Dương lịch)</label>
+                <input id="simYear" type="number" min="1940" max="2025" placeholder="VD: 1988" class="w-full bg-[#050a14] border border-gold-500/30 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold text-gold-300 uppercase tracking-wider mb-1.5">Giới tính</label>
+                <select id="simGender" class="w-full bg-[#050a14] border border-gold-500/30 focus:border-gold-400 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                  <option value="Nam">Nam</option>
+                  <option value="Nữ">Nữ</option>
+                </select>
+              </div>
+              <div class="sm:col-span-12 pt-1">
+                <button type="submit" class="w-full gold-gradient text-black font-bold text-sm py-3 rounded-xl hover:brightness-110 transition cursor-pointer shadow-lg uppercase tracking-wider">
+                  Phân Tích Ngay (Miễn Phí)
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Kết quả Phân tích SĐT -->
+          <div id="simResult" class="hidden space-y-4 animate-fade-up"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: BÓI VUI & THẦN SỐ HỌC ================= -->
+      <section id="tab-fun" class="hidden flex-1 overflow-y-auto p-4 lg:p-8 space-y-6">
+        <div class="max-w-3xl mx-auto space-y-6">
+
+          <!-- 1. Gieo Quẻ Hôm Nay -->
+          <div class="p-5 lg:p-6 rounded-3xl bg-[#0a192f]/90 border border-gold-500/25 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="font-serif text-lg font-bold text-gold-300 flex items-center gap-2">
+                  <i data-lucide="compass" class="w-5 h-5 text-gold-400"></i> Gieo Quẻ Dịch Hôm Nay
+                </h2>
+                <p class="text-xs text-gray-400 mt-1">Tĩnh tâm nghĩ về công việc hoặc dự định trong ngày rồi bấm rút quẻ.</p>
+              </div>
+              <button onclick="drawHexagram()" class="gold-gradient text-black font-bold text-xs uppercase tracking-wider px-5 py-3 rounded-xl hover:scale-105 active:scale-95 transition cursor-pointer shrink-0">
+                Gieo Quẻ Ngay
+              </button>
+            </div>
+            <div id="hexagramResult" class="hidden mt-5 pt-5 border-t border-gold-500/15 animate-fade-up"></div>
+          </div>
+
+          <!-- 2. Thần Số Học Ngày Sinh -->
+          <div class="p-5 lg:p-6 rounded-3xl bg-[#0a192f]/90 border border-gold-500/25 shadow-xl">
+            <h2 class="font-serif text-lg font-bold text-gold-300 flex items-center gap-2 mb-1">
+              <i data-lucide="sparkles" class="w-5 h-5 text-gold-400"></i> Thần Số Học & Dãy Số Hợp Mệnh
+            </h2>
+            <p class="text-xs text-gray-400 mb-4">Tìm Con Số Chủ Đạo theo ngày sinh dương lịch để hiểu bản thân và chọn dãy SIM cộng hưởng.</p>
+            <form onsubmit="calcNumerology(event)" class="flex flex-col sm:flex-row gap-3">
+              <input id="numDob" type="date" required class="flex-1 bg-[#050a14] border border-gold-500/30 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 border border-gold-500/40 text-gold-300 font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+                Xem Con Số Chủ Đạo
+              </button>
+            </form>
+            <div id="numerologyResult" class="hidden mt-5 pt-5 border-t border-gold-500/15 animate-fade-up"></div>
+          </div>
+
+          <!-- 3. Bói Vui Tương Hợp Tên -->
+          <div class="p-5 lg:p-6 rounded-3xl bg-[#0a192f]/90 border border-gold-500/25 shadow-xl">
+            <h2 class="font-serif text-lg font-bold text-gold-300 flex items-center gap-2 mb-1">
+              <i data-lucide="heart-handshake" class="w-5 h-5 text-gold-400"></i> Chấm Điểm Năng Lượng Tên & Đối Tác
+            </h2>
+            <p class="text-xs text-gray-400 mb-4">Xem độ ăn ý giữa bạn và đối tác kinh doanh (hoặc nửa kia) theo rung động chữ cái.</p>
+            <form onsubmit="calcNameMatch(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <input id="nameOne" type="text" required placeholder="Tên của bạn..." class="sm:col-span-5 bg-[#050a14] border border-gold-500/30 rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+              <input id="nameTwo" type="text" required placeholder="Tên đối tác / thương hiệu / người thương..." class="sm:col-span-5 bg-[#050a14] border border-gold-500/30 rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+              <button type="submit" class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 border border-gold-500/40 text-gold-300 font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+                Xem
+              </button>
+            </form>
+            <div id="nameMatchResult" class="hidden mt-5 pt-5 border-t border-gold-500/15 animate-fade-up"></div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL LIÊN HỆ -->
+  <div id="contactModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModals()">
+    <div class="w-full max-w-md rounded-3xl bg-[#0a192f] border border-gold-500/30 p-6 shadow-2xl space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-gold-300">Liên Hệ Chuyên Gia Trường Lâm</h3>
+        <button onclick="closeModals()" class="text-gray-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-gray-300 leading-relaxed">
+        Để được Mr. Nguyễn Trường Lâm (15 năm kinh nghiệm) đích thân thẩm định và lên phương án thiết kế SIM sát nhất với định hướng của bạn:
+      </p>
+      <div class="space-y-2.5">
+        <a href="tel:0941368888" class="flex items-center justify-between p-3.5 rounded-2xl gold-gradient text-black font-bold text-sm hover:brightness-110 transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="phone-call" class="w-4 h-4"></i> Gọi trực tiếp: 0941.368.888</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </a>
+        <a href="https://zalo.me/0941368888" target="_blank" rel="noopener" class="flex items-center justify-between p-3.5 rounded-2xl bg-blue-600/20 border border-blue-400/30 text-blue-200 font-semibold text-sm hover:bg-blue-600/30 transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="message-circle" class="w-4 h-4"></i> Nhắn Zalo Mr. Trường Lâm</span>
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+        </a>
+        <a href="https://thietkesim.vn" target="_blank" rel="noopener" class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-gold-500/25 text-gold-200 font-semibold text-sm hover:bg-gold-500/10 transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="globe" class="w-4 h-4"></i> Khám phá kho SIM tại thietkesim.vn</span>
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL THÔNG TIN -->
+  <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModals()">
+    <div class="w-full max-w-md rounded-3xl bg-[#0a192f] border border-gold-500/30 p-6 shadow-2xl space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-gold-300">Phong Thủy Số Hiện Đại</h3>
+        <button onclick="closeModals()" class="text-gray-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-gray-300 leading-relaxed">
+        Tại <strong class="text-gold-300">THIETKESIM.VN</strong>, mọi giải pháp thiết kế SIM đều bám sát <strong>3 Trụ Cột Vàng</strong>:
+      </p>
+      <ul class="text-xs text-gray-200 space-y-2.5">
+        <li class="p-3 rounded-xl bg-white/5 border border-gold-500/15"><strong class="text-gold-300">1. Sở thích & Đam mê:</strong> Đúng dãy số bạn thực sự yêu thích và tự tin mỗi khi đọc lên.</li>
+        <li class="p-3 rounded-xl bg-white/5 border border-gold-500/15"><strong class="text-gold-300">2. Tài chính tối ưu:</strong> Nâng tầm giá trị đẳng cấp ngay trong ngân sách hợp lý nhất.</li>
+        <li class="p-3 rounded-xl bg-white/5 border border-gold-500/15"><strong class="text-gold-300">3. Bổ trợ Công việc:</strong> Chọn thế số và năng lượng phù hợp kinh doanh, quản lý hay nghệ thuật.</li>
+      </ul>
+      <p class="text-[11px] italic text-gray-400">
+        "Những con số dù tính theo cách nào cũng mang tính chiêm nghiệm. Phong thủy thực sự nằm ở sự hài hòa giữa con số và cái tâm của người dùng."
+      </p>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script>
+    // Nếu bạn tách frontend lên GitHub Pages và backend ở Worker khác,
+    // chỉ cần thay '/api/chat' bằng 'https://ten-worker-cua-ban.workers.dev/api/chat'
+    const API_ENDPOINT = '/api/chat';
+
+    const state = {
+      messages: [],
+      isLoading: false,
+      lastAnalysisPrompt: ''
+    };
+
+    // Chế độ nhúng ?widget=true cho thietkesim.vn
+    const urlParams = new URLSearchParams(window.location.search);
+    const isWidget = urlParams.get('widget') === 'true';
+    const hideSidebar = urlParams.get('compact') === 'true';
+
+    if (isWidget) {
+      document.getElementById('appShell').classList.replace('bg-black', 'bg-[#050a14]');
+      document.getElementById('mainPanel').classList.remove('max-w-5xl', 'mx-auto', 'border-x');
+      if (!hideSidebar) {
+        const sb = document.getElementById('sidebarPanel');
+        sb.classList.remove('hidden');
+        sb.classList.add('hidden', 'md:flex', 'md:w-80');
+      }
+    }
+
+    // Chuyển đổi Markdown cơ bản sang HTML (khắc phục lỗi hiển thị dấu ** thô)
+    function renderMarkdown(rawText) {
+      let html = rawText
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // In đậm **text** và in nghiêng *text*
+      html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, '<em>$1</em>');
+
+      // Tự động gắn link cho thietkesim.vn và số 0941368888
+      html = html.replace(/\b(https?:\/\/)?thietkesim\.vn\b/gi, '<a href="https://thietkesim.vn" target="_blank" rel="noopener">thietkesim.vn</a>');
+      html = html.replace(/\b0941[\.\s]?368[\.\s]?888\b/g, '<a href="tel:0941368888">0941.368.888</a>');
+
+      // Danh sách gạch đầu dòng
+      const lines = html.split('\n');
+      let out = [];
+      let inList = false;
+      for (const line of lines) {
+        const bullet = line.match(/^\s*[-•*]\s+(.+)$/);
+        if (bullet) {
+          if (!inList) { out.push('<ul>'); inList = true; }
+          out.push(`<li>${bullet[1]}</li>`);
+        } else {
+          if (inList) { out.push('</ul>'); inList = false; }
+          out.push(line === '' ? '<div class="h-2"></div>' : `<p class="mb-1.5 last:mb-0">${line}</p>`);
+        }
+      }
+      if (inList) out.push('</ul>');
+      return out.join('');
+    }
+
+    function appendMessage(role, text) {
+      const container = document.getElementById('messagesList');
+      const isUser = role === 'user';
+      const wrapper = document.createElement('div');
+      wrapper.className = `flex ${isUser ? 'justify-end' : 'justify-start'} animate-fade-up`;
+
+      wrapper.innerHTML = `
+        <div class="flex flex-col max-w-[92%] lg:max-w-[82%] gap-2 ${isUser ? 'items-end' : 'items-start'}">
+          <div class="px-5 py-4 rounded-3xl shadow-xl text-sm leading-relaxed msg-content ${
+            isUser
+              ? 'bg-gold-600 text-white rounded-tr-none border border-gold-400/30'
+              : 'bg-[#0a192f] border border-gold-500/25 text-gray-100 rounded-tl-none'
+          }">
+            ${renderMarkdown(text)}
+          </div>
+          <div class="flex items-center gap-2 px-1">
+            ${!isUser ? `<div class="w-4 h-4 rounded bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-[9px] font-serif text-gold-400 font-bold">L</div>` : ''}
+            <span class="text-[10px] text-gray-500 uppercase tracking-[0.18em] font-bold">
+              ${isUser ? 'Gia chủ' : 'Chuyên gia Trường Lâm'}
+            </span>
+          </div>
+        </div>
+      `;
+      container.appendChild(wrapper);
+      scrollChatBottom();
+    }
+
+    function scrollChatBottom() {
+      const box = document.getElementById('chatScroll');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // Lời chào tức thì (không tốn lượt gọi API khi khách vừa mở trang)
+    const INITIAL_GREETING =
+      'Chào bạn, mình là **Trường Lâm** với **15 năm kinh nghiệm thiết kế sim số** tại thietkesim.vn. Hôm nay bạn muốn Lâm **thiết kế một số sim mới** bổ trợ công danh, tài chính, **thẩm định phong thủy số đang dùng**, hay cần một góc nhìn sắc gọn về công việc và cuộc sống? Cứ chia sẻ tự nhiên nhé!';
+
+    function initChat() {
+      state.messages = [{ role: 'model', parts: [{ text: INITIAL_GREETING }] }];
+      appendMessage('model', INITIAL_GREETING);
+    }
+
+    function usePrompt(text) {
+      switchTab('chat');
+      document.getElementById('chatInput').value = text;
+      handleSend();
+    }
+
+    async function handleSend(e) {
+      if (e) e.preventDefault();
+      const inputEl = document.getElementById('chatInput');
+      const text = inputEl.value.trim();
+      if (!text || state.isLoading) return;
+
+      document.getElementById('quickPrompts').classList.add('hidden');
+      inputEl.value = '';
+      const userMsg = { role: 'user', parts: [{ text }] };
+      state.messages.push(userMsg);
+      appendMessage('user', text);
+
+      setLoading(true);
+      try {
+        const res = await fetch(API_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: state.messages }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Kết nối gián đoạn');
+
+        const reply = data.text || 'Lâm đã ghi nhận, bạn chia sẻ thêm để Lâm tư vấn kỹ hơn nhé!';
+        state.messages.push({ role: 'model', parts: [{ text: reply }] });
+        appendMessage('model', reply);
+      } catch (err) {
+        console.error(err);
+        appendMessage('model', 'Lâm xin lỗi, đường truyền vừa hơi chập chờn một chút. Bạn nhấn gửi lại hoặc gọi thẳng **0941368888** để Lâm hỗ trợ ngay nhé!');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function setLoading(flag) {
+      state.isLoading = flag;
+      document.getElementById('typingIndicator').classList.toggle('hidden', !flag);
+      document.getElementById('sendBtn').disabled = flag;
+      if (flag) scrollChatBottom();
+    }
+
+    // Chuyển Tab
+    function switchTab(tabName) {
+      ['chat', 'sim', 'fun'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tabName) {
+          btn.className = 'tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer whitespace-nowrap bg-gold-500/20 text-gold-300 border border-gold-500/40';
+        } else {
+          btn.className = 'tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer whitespace-nowrap bg-white/5 text-gray-400 border border-white/10 hover:text-gold-300';
+        }
+      });
+    }
+
+    // ================= LOGIC PHÂN TÍCH SỐ ĐIỆN THOẠI =================
+    function detectCarrier(digits) {
+      const p3 = digits.slice(0, 3);
+      for (const [name, list] of Object.entries(window.THIETKESIM_DATA.CARRIERS)) {
+        if (list.includes(p3)) return name;
+      }
+      return 'Nhà mạng khác';
+    }
+
+    function detectPatterns(digits) {
+      const tags = [];
+      const last6 = digits.slice(-6);
+      const last4 = digits.slice(-4);
+      const last3 = digits.slice(-3);
+      const last2 = digits.slice(-2);
+
+      if (/(\d)\1{4,}$/.test(digits)) tags.push('Ngũ/Lục Quý Đẳng Cấp');
+      else if (/(\d)\1{3}$/.test(digits)) tags.push('Tứ Quý Uy Quyền');
+      else if (/(\d)\1{2}$/.test(digits)) tags.push('Tam Hoa Nổi Bật');
+
+      if (/(0123|1234|2345|3456|4567|5678|6789)$/.test(digits)) tags.push('Sảnh Tiến Thăng Tiến');
+      else if (/(123|234|345|456|567|678|789)$/.test(digits)) tags.push('Tiến Đều Dễ Nhớ');
+
+      if (last6.slice(0, 3) === last6.slice(3)) tags.push('Taxi ABC.ABC Ấn Tượng');
+      else if (last4.slice(0, 2) === last4.slice(2)) tags.push('Số Lặp AB.AB Dễ Nhớ');
+      else if (last4[0] === last4[3] && last4[1] === last4[2]) tags.push('Gánh Đảo Cân Bằng');
+
+      if (['68', '86'].includes(last2)) tags.push('Đuôi Lộc Phát');
+      if (['39', '79'].includes(last2)) tags.push('Đuôi Thần Tài');
+      if (['38', '78'].includes(last2)) tags.push('Đuôi Ông Địa');
+      if (['88', '99', '66'].includes(last2) && !tags.some(t => t.includes('Quý') || t.includes('Tam Hoa'))) tags.push('Đuôi Kép Vượng Khí');
+
+      if (tags.length === 0) tags.push('Thế số tự nhiên, hài hòa');
+      return tags;
+    }
+
+    function getCanChiNapAm(year) {
+      const D = window.THIETKESIM_DATA;
+      const can = D.CAN[year % 10];
+      const chi = D.CHI[year % 12];
+      const idx = (((year - 4) % 60) + 60) % 60;
+      const napAm = D.NAP_AM[idx >> 1];
+      return { canChi: `${can} ${chi}`, napAm: napAm.name, hanh: napAm.hanh };
+    }
+
+    function analyzePhone(e) {
+      e.preventDefault();
+      const raw = document.getElementById('simPhone').value.replace(/\D/g, '');
+      const yearVal = parseInt(document.getElementById('simYear').value, 10);
+      const gender = document.getElementById('simGender').value;
+
+      if (raw.length < 9 || raw.length > 11) {
+        alert('Vui lòng nhập số điện thoại hợp lệ (10 số).');
+        return;
+      }
+
+      const D = window.THIETKESIM_DATA;
+      const carrier = detectCarrier(raw);
+      const sum = raw.split('').reduce((a, b) => a + Number(b), 0);
+      const nut = sum % 10 === 0 ? 10 : sum % 10;
+
+      // Âm dương (chẵn = âm, lẻ = dương)
+      const even = raw.split('').filter((d) => Number(d) % 2 === 0).length;
+      const odd = raw.length - even;
+      const yinYangStatus = Math.abs(even - odd) <= 2 ? 'Cân bằng tốt' : 'Hơi lệch Âm/Dương';
+
+      // 80 Linh số (4 số cuối chia 80)
+      const last4Num = parseInt(raw.slice(-4), 10);
+      const rem = last4Num % 80;
+      const linhSoKey = rem === 0 ? 80 : rem;
+      const linhSo = D.LINH_SO_80[linhSoKey];
+
+      // Ngũ hành số (dựa trên số cuối kết hợp tổng nút)
+      const simHanh = D.DIGIT_HANH[raw[raw.length - 1]];
+      let menhInfo = null;
+      let relationText = 'Nhập thêm năm sinh để đối chiếu Ngũ hành Tương Sinh / Tương Khắc với bản mệnh.';
+      let relationScore = 2;
+
+      if (!isNaN(yearVal) && yearVal >= 1940 && yearVal <= 2025) {
+        menhInfo = getCanChiNapAm(yearVal);
+        if (D.TUONG_SINH[simHanh] === menhInfo.hanh) {
+          relationText = `Số hành <strong>${simHanh}</strong> tương sinh bản mệnh <strong>${menhInfo.hanh}</strong> — Rất tốt, bổ trợ năng lượng cho gia chủ.`;
+          relationScore = 3;
+        } else if (simHanh === menhInfo.hanh) {
+          relationText = `Số hành <strong>${simHanh}</strong> tương hòa bản mệnh <strong>${menhInfo.hanh}</strong> — Vững vàng, ổn định.`;
+          relationScore = 2.5;
+        } else if (D.TUONG_SINH[menhInfo.hanh] === simHanh) {
+          relationText = `Bản mệnh <strong>${menhInfo.hanh}</strong> sinh xuất cho số hành <strong>${simHanh}</strong> — Dùng được nhưng hơi hao tâm lực.`;
+          relationScore = 1.5;
+        } else if (D.TUONG_KHAC[simHanh] === menhInfo.hanh) {
+          relationText = `Số hành <strong>${simHanh}</strong> khắc bản mệnh <strong>${menhInfo.hanh}</strong> — Chưa thuận khí, nên cân nhắc thiết kế số bổ trợ hơn.`;
+          relationScore = 0.5;
+        } else {
+          relationText = `Bản mệnh <strong>${menhInfo.hanh}</strong> chế ngự số hành <strong>${simHanh}</strong> — Mức trung bình khá.`;
+          relationScore = 1.8;
+        }
+      }
+
+      const patterns = detectPatterns(raw);
+
+      // Tính điểm tổng quan thang 10
+      let score = 4.5;
+      score += relationScore;
+      if (linhSo.t === 'Đại Cát') score += 1.8;
+      else if (linhSo.t === 'Cát') score += 1.3;
+      else if (linhSo.t === 'Bình') score += 0.8;
+      if (Math.abs(even - odd) <= 2) score += 0.5;
+      if (nut >= 7) score += 0.4;
+      score = Math.min(9.8, Math.max(4.0, Number(score.toFixed(1))));
+
+      const badgeColor =
+        linhSo.t.includes('Cát') ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+        : linhSo.t === 'Bình' ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+        : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+
+      state.lastAnalysisPrompt = `Lâm thẩm định chuyên sâu giúp mình số ${raw} (${carrier}, tổng ${nut} nút, Âm/Dương ${even}/${odd}, 80 Linh Số ứng số ${linhSoKey} - ${linhSo.t}, thế số: ${patterns.join(', ')}). ${menhInfo ? `Mình sinh năm ${yearVal} (${menhInfo.canChi} - ${menhInfo.napAm}), giới tính ${gender}.` : `Giới tính ${gender}.`} Nhờ Lâm luận thêm Kinh Dịch và tư vấn theo 3 Trụ Cột Vàng nhé!`;
+
+      const resBox = document.getElementById('simResult');
+      resBox.classList.remove('hidden');
+      resBox.innerHTML = `
+        <div class="p-6 rounded-3xl bg-[#0a192f] border border-gold-500/30 shadow-2xl space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gold-500/15">
+            <div>
+              <div class="text-[11px] text-gold-400 uppercase tracking-widest font-bold">${carrier} • Tổng ${nut} nút</div>
+              <div class="text-2xl lg:text-3xl font-display font-extrabold text-white tracking-wider mt-1">${raw.replace(/(\d{4})(\d{3})(\d+)/, '$1.$2.$3')}</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <div class="text-[10px] uppercase tracking-widest text-gray-400">Điểm tổng quan</div>
+                <div class="text-3xl font-display font-extrabold text-gold-400">${score}<span class="text-sm text-gray-400">/10</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+            <div class="p-4 rounded-2xl bg-[#050a14] border border-gold-500/15 space-y-1.5">
+              <div class="text-gold-400 font-bold uppercase tracking-wider text-[10px]">1. Ngũ Hành & Bản Mệnh</div>
+              ${menhInfo ? `<div class="text-white font-semibold">${menhInfo.canChi} • ${menhInfo.napAm} (${menhInfo.hanh})</div>` : ''}
+              <p class="text-gray-300 leading-relaxed">${relationText}</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#050a14] border border-gold-500/15 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-gold-400 font-bold uppercase tracking-wider text-[10px]">2. Bảng 80 Linh Số (Số ${linhSoKey})</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeColor}">${linhSo.t}</span>
+              </div>
+              <p class="text-gray-300 leading-relaxed">${linhSo.d}</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#050a14] border border-gold-500/15 space-y-1.5">
+              <div class="text-gold-400 font-bold uppercase tracking-wider text-[10px]">3. Âm Dương Tương Phối</div>
+              <div class="text-white font-semibold">${even} số Chẵn (Âm) / ${odd} số Lẻ (Dương) — ${yinYangStatus}</div>
+              <p class="text-gray-400">Hành đuôi số: <strong class="text-gold-200">${simHanh}</strong></p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#050a14] border border-gold-500/15 space-y-1.5">
+              <div class="text-gold-400 font-bold uppercase tracking-wider text-[10px]">4. Phân Tích "Ngọn" (Thế Số Hiện Đại)</div>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${patterns.map(p => `<span class="px-2.5 py-1 rounded-lg bg-gold-500/15 border border-gold-500/30 text-gold-200 font-semibold">${p}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[11px] italic text-gray-400 text-center">
+            "Những con số dù tính theo cách nào cũng chỉ mang tính chiêm nghiệm. Phong thủy thực sự nằm ở sự hài hòa giữa con số và cái tâm của người dùng."
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <button onclick="askAiWithLastAnalysis()" class="flex-1 gold-gradient text-black font-bold text-xs uppercase tracking-wider py-3.5 px-4 rounded-xl hover:brightness-110 transition cursor-pointer flex items-center justify-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> Nhờ Chuyên gia Lâm luận sâu bằng AI
+            </button>
+            <a href="https://thietkesim.vn" target="_blank" rel="noopener" class="px-5 py-3.5 rounded-xl bg-white/5 hover:bg-gold-500/10 border border-gold-500/30 text-gold-300 font-bold text-xs uppercase tracking-wider text-center transition">
+              Xem kho SIM đẹp
+            </a>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function askAiWithLastAnalysis() {
+      if (!state.lastAnalysisPrompt) return;
+      usePrompt(state.lastAnalysisPrompt);
+    }
+
+    // ================= LOGIC BÓI VUI =================
+    function drawHexagram() {
+      const list = window.THIETKESIM_DATA.QUE_VUI;
+      const q = list[Math.floor(Math.random() * list.length)];
+      const box = document.getElementById('hexagramResult');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <span class="text-[10px] uppercase tracking-widest text-gray-400">Quẻ ứng nghiệm hôm nay</span>
+              <h3 class="font-serif text-xl font-bold text-gold-300">${q.name}</h3>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-300 text-xs font-bold">${q.tag}</span>
+          </div>
+          <p class="text-sm text-gray-200 leading-relaxed">${q.msg}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs pt-1">
+            <div class="p-3 rounded-xl bg-[#050a14] border border-gold-500/15"><strong class="text-gold-400 block mb-0.5">Công việc</strong>${q.career}</div>
+            <div class="p-3 rounded-xl bg-[#050a14] border border-gold-500/15"><strong class="text-gold-400 block mb-0.5">Tài lộc</strong>${q.wealth}</div>
+            <div class="p-3 rounded-xl bg-[#050a14] border border-gold-500/15"><strong class="text-gold-400 block mb-0.5">Cặp số cát lành</strong><span class="text-base font-bold text-white">${q.lucky}</span></div>
+          </div>
+          <button onclick="usePrompt('Hôm nay mình vừa gieo được quẻ ${q.name} (${q.tag}), cặp số cát lành ${q.lucky}. Lâm giải nghĩa thêm giúp mình gắn với công việc và năng lượng số nhé!')" class="text-xs text-gold-400 hover:text-gold-300 font-semibold underline cursor-pointer pt-1">
+            → Nhờ Chuyên gia Lâm luận giải quẻ này sâu hơn
+          </button>
+        </div>
+      `;
+    }
+
+    function calcNumerology(e) {
+      e.preventDefault();
+      const dob = document.getElementById('numDob').value;
+      if (!dob) return;
+      const digits = dob.replace(/\D/g, '').split('').map(Number);
+      let sum = digits.reduce((a, b) => a + b, 0);
+      while (sum > 11 && sum !== 22 && sum !== 33) {
+        sum = String(sum).split('').reduce((a, b) => a + Number(b), 0);
+      }
+      const info = window.THIETKESIM_DATA.NUMEROLOGY[sum] || window.THIETKESIM_DATA.NUMEROLOGY[10];
+      const box = document.getElementById('numerologyResult');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row gap-4 items-start">
+          <div class="w-16 h-16 rounded-2xl gold-gradient text-black flex flex-col items-center justify-center shrink-0 shadow-lg">
+            <span class="text-[9px] uppercase font-bold tracking-wider">Số</span>
+            <span class="text-2xl font-display font-extrabold leading-none">${sum}</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <h3 class="font-serif text-base font-bold text-gold-300">${info.title}</h3>
+            <p class="text-gray-200 leading-relaxed">${info.desc}</p>
+            <div class="p-3 rounded-xl bg-[#050a14] border border-gold-500/20 text-gold-200">
+              <strong>Gợi ý SIM cộng hưởng:</strong> ${info.sim}
+            </div>
+            <button onclick="usePrompt('Mình sinh ngày ${dob}, Thần số học là Con số chủ đạo ${sum} (${info.title}). Lâm gợi ý giúp mình cách thiết kế số SIM phù hợp nhé!')" class="text-xs text-gold-400 hover:text-gold-300 font-semibold underline cursor-pointer">
+              → Nhờ Lâm thiết kế SIM hợp Con số chủ đạo ${sum}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function calcNameMatch(e) {
+      e.preventDefault();
+      const n1 = document.getElementById('nameOne').value.trim();
+      const n2 = document.getElementById('nameTwo').value.trim();
+      if (!n1 || !n2) return;
+
+      const hash = (str) =>
+        str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+
+      const score = 68 + ((hash(n1) * 7 + hash(n2) * 13) % 31);
+      const comment =
+        score >= 90 ? 'Tần số cộng hưởng cực mạnh — Đồng hành làm việc lớn hay gắn bó dài lâu đều rất thuận.'
+        : score >= 80 ? 'Tương hợp cao — Biết tôn trọng điểm mạnh của nhau sẽ tạo nên giá trị bền vững.'
+        : 'Bổ trợ cho nhau khá thú vị — Càng giao tiếp thẳng thắn càng hiểu và tin cậy nhau hơn.';
+
+      const box = document.getElementById('nameMatchResult');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[#050a14] border border-gold-500/20">
+          <div class="space-y-1">
+            <div class="text-xs text-gold-300 font-bold">${n1} & ${n2}</div>
+            <p class="text-xs text-gray-300 leading-relaxed">${comment}</p>
+          </div>
+          <div class="text-2xl font-display font-extrabold text-gold-400 shrink-0">${score}%</div>
+        </div>
+      `;
+    }
+
+    function openContactModal() { document.getElementById('contactModal').classList.remove('hidden'); }
+    function openInfoModal() { document.getElementById('infoModal').classList.remove('hidden'); }
+    function closeModals() {
+      document.getElementById('contactModal').classList.add('hidden');
+      document.getElementById('infoModal').classList.add('hidden');
+    }
+
+    initChat();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
