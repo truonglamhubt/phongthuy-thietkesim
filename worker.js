@@ -1,4 +1,4 @@
-const MODEL_NAME = 'gemini-3-flash-preview';
+const MODELS = ['gemini-2.5-flash', 'gemini-3-flash-preview'];
 const MAX_MESSAGES = 50;
 const MAX_MESSAGE_LENGTH = 8000;
 
@@ -44,7 +44,6 @@ RÀNG BUỘC:
 - Nếu hỏi ngoài sim, trả lời thông thái rồi điều hướng về sim.
 `;
 
-// Bạn có thể thay '*' bằng 'https://thietkesim.vn' sau khi test xong để tăng bảo mật
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -61,41 +60,141 @@ function jsonResponse(data, status = 200) {
   });
 }
 
-function validateMessages(raw) {
+function validateAndNormalizeMessages(raw) {
   if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_MESSAGES) return null;
   const sanitized = [];
+
   for (const item of raw) {
     if (!item || typeof item !== 'object') return null;
     if (item.role !== 'user' && item.role !== 'model') return null;
     if (!Array.isArray(item.parts) || item.parts.length === 0) return null;
-    const parts = [];
-    for (const p of item.parts) {
-      if (!p || typeof p.text !== 'string' || p.text.length > MAX_MESSAGE_LENGTH) return null;
-      parts.push({ text: p.text });
+
+    const text = item.parts
+      .map((p) => (p && typeof p.text === 'string' ? p.text : ''))
+      .join('\n')
+      .trim();
+
+    if (!text || text.length > MAX_MESSAGE_LENGTH) continue;
+
+    // Bỏ qua các tin nhắn "model" nằm ở đầu (như lời chào mặc định) để tránh lỗi 400 của Gemini
+    if (sanitized.length === 0 && item.role !== 'user') continue;
+
+    // Gộp nếu có 2 tin cùng vai trò đứng liền nhau (trường hợp khách gửi lại khi bị lỗi)
+    const prev = sanitized[sanitized.length - 1];
+    if (prev && prev.role === item.role) {
+      prev.parts[0].text += '\n' + text;
+    } else {
+      sanitized.push({ role: item.role, parts: [{ text }] });
     }
-    sanitized.push({ role: item.role, parts });
   }
-  return sanitized;
+
+  return sanitized.length > 0 ? sanitized : null;
+}
+
+async function sendToGoogleSheet(env, payload) {
+  if (!env.APPS_SCRIPT_URL) return;
+  try {
+    await fetch(env.APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+    });
+  } catch (err) {
+    console.error('Google Sheet Log Error:', err.message);
+  }
+}
+
+function extractPhoneFromText(text) {
+  if (!text) return null;
+  const cleaned = text.replace(/[\.\-\s]/g, '');
+  const matches = cleaned.match(/0[35789]\d{8}/g);
+  if (!matches) return null;
+  return matches.find((p) => p !== '0941368888') || null;
+}
+
+async function callGeminiWithFallback(apiKey, contents) {
+  let lastError = 'Lỗi kết nối Gemini AI.';
+  let lastStatus = 500;
+
+  for (const model of MODELS) {
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const geminiRes = await fetch(geminiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents,
+        generationConfig: {
+          temperature: 0.8,
+          topP: 0.95,
+          topK: 40,
+        },
+      }),
+    });
+
+    const data = await geminiRes.json();
+    if (geminiRes.ok) {
+      const replyText =
+        data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') ||
+        'Lâm đã nhận được thông tin, bạn chia sẻ thêm chi tiết để Lâm tư vấn sát nhất nhé!';
+      return { ok: true, text: replyText };
+    }
+
+    lastStatus = geminiRes.status;
+    lastError = `[${model}] ${data?.error?.message || 'Lỗi không xác định'}`;
+    console.error('Gemini API Error:', lastError);
+  }
+
+  return { ok: false, status: lastStatus, error: lastError };
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    // Xử lý CORS preflight
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
-    // Kiểm tra trạng thái server
     if (url.pathname === '/api/health') {
-      return jsonResponse({ status: 'ok', service: 'thietkesim-ai' });
+      return jsonResponse({
+        status: 'ok',
+        service: 'thietkesim-ai',
+        hasApiKey: Boolean(env.GEMINI_API_KEY),
+        hasSheetUrl: Boolean(env.APPS_SCRIPT_URL),
+      });
     }
 
-    // API Chat với Gemini
+    if (url.pathname === '/api/log-sim' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const phone = String(body?.phone || '').replace(/\D/g, '');
+        if (phone.length < 9 || phone.length > 11) {
+          return jsonResponse({ status: 'ignored' }, 200);
+        }
+
+        ctx.waitUntil(
+          sendToGoogleSheet(env, {
+            source: 'Phân tích SĐT',
+            phone,
+            birthInfo: body.birthInfo || '',
+            gender: body.gender || '',
+            carrier: body.carrier || '',
+            scoreInfo: body.scoreInfo || '',
+            note: body.note || '',
+          })
+        );
+
+        return jsonResponse({ status: 'queued' }, 200);
+      } catch (err) {
+        return jsonResponse({ status: 'error' }, 400);
+      }
+    }
+
     if (url.pathname === '/api/chat' && request.method === 'POST') {
       try {
-        const apiKey = env.GEMINI_API_KEY;
+        const apiKey = (env.GEMINI_API_KEY || '').trim();
         if (!apiKey) {
           return jsonResponse({ error: 'Chưa cấu hình GEMINI_API_KEY trên Cloudflare Worker.' }, 500);
         }
@@ -105,49 +204,40 @@ export default {
 
         const contents = isWelcome
           ? [{ role: 'user', parts: [{ text: 'Xin chào Lâm!' }] }]
-          : validateMessages(body?.messages);
+          : validateAndNormalizeMessages(body?.messages);
 
         if (!contents) {
           return jsonResponse({ error: 'Dữ liệu tin nhắn không hợp lệ.' }, 400);
         }
 
-        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        if (!isWelcome) {
+          const lastMsg = contents[contents.length - 1];
+          const lastText = lastMsg?.role === 'user' ? lastMsg.parts[0]?.text || '' : '';
+          const isFromSimTab = lastText.startsWith('Lâm thẩm định chuyên sâu giúp mình số ');
+          const detectedPhone = !isFromSimTab ? extractPhoneFromText(lastText) : null;
 
-        const geminiRes = await fetch(geminiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-            contents,
-            generationConfig: {
-              temperature: 0.8,
-              topP: 0.95,
-              topK: 40,
-            },
-          }),
-        });
-
-        const data = await geminiRes.json();
-
-        if (!geminiRes.ok) {
-          console.error('Gemini API Error:', JSON.stringify(data));
-          return jsonResponse(
-            { error: data?.error?.message || 'Lỗi kết nối Gemini AI.' },
-            geminiRes.status
-          );
+          if (detectedPhone) {
+            ctx.waitUntil(
+              sendToGoogleSheet(env, {
+                source: 'Chat AI',
+                phone: detectedPhone,
+                note: lastText.slice(0, 500),
+              })
+            );
+          }
         }
 
-        const replyText =
-          data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') ||
-          'Lâm đã nhận được thông tin, bạn chia sẻ thêm chi tiết để Lâm tư vấn sát nhất nhé!';
+        const result = await callGeminiWithFallback(apiKey, contents);
+        if (!result.ok) {
+          return jsonResponse({ error: result.error }, result.status);
+        }
 
-        return jsonResponse({ text: replyText });
+        return jsonResponse({ text: result.text });
       } catch (err) {
         return jsonResponse({ error: err.message || 'Lỗi hệ thống.' }, 500);
       }
     }
 
-    // Phục vụ file tĩnh trong thư mục public/ (index.html, data.js)
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
