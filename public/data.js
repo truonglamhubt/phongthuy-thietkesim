@@ -250,4 +250,82 @@ window.THIETKESIM_DATA = {
     39: { t: 'Đại Cát', d: 'Tài hoa vinh hiển — Vượng khí mạnh, dễ đạt đỉnh cao nếu giữ vững kỷ luật.' },
     40: { t: 'Bình', d: 'Thiên ý cát vận — Biết khiêm nhường khi đang thắng thế sẽ giữ vị thế lâu dài.' },
     41: { t: 'Đại Cát', d: 'Đức độ vẹn toàn — Lấy chữ tín làm gốc, phúc khí và tài lộc bền bỉ.' },
-    42: { t:
+    42: { t: 'Bình', d: 'Kiên trì tất thắng — Chọn đúng một mũi nhọn và theo đuổi tới cùng sẽ gặt quả lớn.' },
+    43: { t: 'Bình', d: 'Gom lực chờ thời — Âm thầm tích lũy nội lực, đến đúng nhịp sẽ bật rất nhanh.' },
+    44: { t: 'Hung', d: 'Tránh ôm đồm — Làm quá nhiều việc cùng lúc dễ loãng nguồn lực; nên tập trung điểm mạnh.' },
+    45: { t: 'Đại Cát', d: 'Thuận phong dương phàm — Vượt qua khúc quanh đầu là thẳng tiến rực rỡ.' },
+    46: { t: 'Hung', d: 'Thành công đi kèm áp lực — Nên cân bằng sức khỏe và biết ủy quyền hợp lý.' },
+    47: { t: 'Đại Cát', d: 'Hoa nở gặp xuân — Danh lợi song toàn, nhân duyên và tài vận đều sáng.' },
+    48: { t: 'Đại Cát', d: 'Tài cố vấn mưu lược — Có tầm nhìn chiến lược, được đối tác tin cậy trọng dụng.' },
+    49: { t: 'Bình', d: 'Minh bạch hóa lành — Giữ nguyên tắc rõ ràng sẽ tránh được thị phi và tiểu nhân.' },
+    50: { t: 'Bình', d: 'Giữ vững kỷ luật — Thuận lợi ở bước đầu, cần quản trị tốt để bền ở chặng sau.' },
+    51: { t: 'Bình', d: 'Đi chậm mà chắc — Thịnh suy xen kẽ nhưng giữ vững tay lái sẽ về đích an toàn.' },
+    52: { t: 'Đại Cát', d: 'Nhìn xa trông rộng — Tầm nhìn đầu tư sắc sảo, đi trước thị trường một bước.' },
+    53: { t: 'Bình', d: 'Ngoài êm trong nghĩ — Nên cởi mở chia sẻ và tối ưu lại áp lực công việc.' },
+    54: { t: 'Hung', d: 'Nỗ lực cần đúng cách — Đừng chỉ làm chăm, hãy đổi phương pháp để tối ưu hiệu quả.' },
+    55: { t: 'Bình', d: 'Quản trị dòng tiền — Ngoài sáng trong cần thận trọng khi mở rộng quy mô.' },
+    56: { t: 'Hung', d: 'Cần rèn sự kiên định — Bám sát kế hoạch đã vạch ra sẽ tránh bỏ lỡ cơ hội.' },
+    57: { t: 'Cát', d: 'Bứt phá về sau — Càng kiên trì càng thấy rõ thành quả, hậu vận cực sáng.' },
+    58: { t: 'Cát', d: 'Tích nền vững chắc — Nỗ lực hiện tại tạo bệ phóng an nhàn và thịnh vượng mai sau.' },
+    59: { t: 'Hung', d: 'Cần dứt khoát hơn — Chần chừ trước ngã rẽ dễ để cơ hội tốt rơi vào tay người khác.' },
+    60: { t: 'Hung', d: 'Định vị lại hướng đi — Nên ngồi lại rà soát chiến lược trước khi tăng tốc.' },
+    61: { t: 'Cát', d: 'Danh lợi song toàn — Giữ sự khiêm tốn và tinh thần cầu tiến sẽ vượng dài lâu.' },
+    62: { t: 'Hung', d: 'Củng cố căn cơ — Ưu tiên nâng cấp năng lực cốt lõi trước khi mạo hiểm lớn.' },
+    63: { t: 'Đại Cát', d: 'Vạn sự như ý — Tài lộc thênh thang, công việc và gia đạo đều hòa thuận.' },
+    64: { t: 'Hung', d: 'Kỷ luật tài chính — Chưa dễ tụ tài nếu chi tiêu cảm tính; cần kế hoạch giữ tiền chặt.' },
+    65: { t: 'Đại Cát', d: 'Phú quý cát tường — Phúc lộc đầy đủ, làm việc lớn nhỏ đều thuận buồm.' },
+    66: { t: 'Hung', d: 'Tĩnh tâm định hướng — Giữ bình tĩnh và hòa khí sẽ tháo gỡ được nút thắt.' },
+    67: { t: 'Đại Cát', d: 'Công danh rộng mở — Quý nhân đồng hành, dễ đạt vị thế và uy tín cao.' },
+    68: { t: 'Đại Cát', d: 'Hưng gia lập nghiệp — Con số Lộc Phát kinh điển, cực vượng tài lộc cho kinh doanh.' },
+    69: { t: 'Hung', d: 'Giảm áp lực tâm lý — Đừng tự tạo gánh nặng quá lớn, xử lý gọn từng bước một.' },
+    70: { t: 'Hung', d: 'Mở rộng kết nối — Thay vì tự xoay xở một mình, hãy tìm cộng sự cùng chí hướng.' },
+    71: { t: 'Cát', d: 'Chuyên tâm ắt thắng — Tập trung sâu vào thế mạnh sẽ sinh lợi nhuận ổn định.' },
+    72: { t: 'Hung', d: 'Phòng ngừa rủi ro — Kiểm tra kỹ điều khoản giao dịch trước khi chốt.' },
+    73: { t: 'Cát', d: 'Bình an là phúc — Sống chuẩn mực, tích lũy đều đặn sẽ có nền tảng vững chắc.' },
+    74: { t: 'Hung', d: 'Tự nâng tầm bản thân — Khi nội lực đủ mạnh, cơ hội tự khắc mở ra.' },
+    75: { t: 'Cát', d: 'Thủ thành vững chắc — Rất hợp chiến lược giữ vốn và tăng trưởng an toàn.' },
+    76: { t: 'Hung', d: 'Tránh đầu tư nóng — Ưu tiên giữ dòng tiền bền thay vì chạy theo lợi nhuận ảo.' },
+    77: { t: 'Cát', d: 'Trung niên bật mạnh — Gặp đúng thời cơ sẽ tạo cú nhảy vọt ấn tượng.' },
+    78: { t: 'Bình', d: 'Lo xa tất trọn vẹn — Chuẩn bị tốt từ hôm nay sẽ có hậu vận thảnh thơi.' },
+    79: { t: 'Hung', d: 'Cần bản đồ rõ ràng — Xác định chuẩn 3 trụ cột mục tiêu sẽ không còn loay hoay.' },
+    80: { t: 'Đại Cát', d: 'Cát tinh nhập mệnh — Công thành danh toại, khép lại chu kỳ cũ mở vận hội mới.' }
+  },
+
+  // ================= THẦN SỐ HỌC — GIỌNG VĂN CHUYÊN GIA LÂM =================
+  NUMEROLOGY: {
+    2:  { title: 'Người Kết Nối & Ngoại Giao Tinh Tế', desc: 'Bạn có trực giác tốt, biết lắng nghe và giỏi hóa giải mâu thuẫn. Trong kinh doanh, bạn thắng nhờ sự chân thành và uy tín bền lâu.', sim: 'Lâm gợi ý các dãy số mềm mại, hút quý nhân như Sinh Khí (14, 67, 39) hoặc cặp hài hòa 26, 62, 68.' },
+    3:  { title: 'Người Truyền Cảm Hứng & Sáng Tạo', desc: 'Hoạt ngôn, nhiều ý tưởng và có sức hút tự nhiên trước đám đông. Bạn rất sáng trong kinh doanh, truyền thông, đào tạo hoặc nghệ thuật.', sim: 'Hợp những thế số dễ nhớ, bắt mắt khi giao tiếp: 39, 79, 36, 68 hoặc cụm tiến đều.' },
+    4:  { title: 'Kiến Trúc Sư Kỷ Luật & Chắc Chắn', desc: 'Thực tế, làm việc có hệ thống và giữ chữ tín cực cao. Bạn xây thành công từ nền móng vững chứ không chạy theo phong trào.', sim: 'Hợp cấu trúc đối xứng, gánh đảo, lặp chắc tay hoặc Diên Niên (19, 78, 6868) để tăng lực quản trị.' },
+    5:  { title: 'Nhà Khám Phá Nhạy Bén Thời Cuộc', desc: 'Linh hoạt, thích ứng nhanh và rất nhạy với cơ hội thị trường mới. Điểm cần giữ là kỷ luật dòng tiền khi mở rộng.', sim: 'Rất hợp sảnh tiến (567, 678, 789) và Thiên Y (68, 86, 13) để biến cơ hội thành tài sản thực.' },
+    6:  { title: 'Người Bảo Trợ & Xây Dựng Giá Trị', desc: 'Trách nhiệm, có gu thẩm mỹ và luôn đặt uy tín lên hàng đầu. Khách hàng tìm đến bạn vì cảm giác tin cậy tuyệt đối.', sim: 'Cực hợp cụm số mang năng lượng Lộc và Hài hòa: 66, 68, 86, 368, 6789.' },
+    7:  { title: 'Nhà Chiến Lược Có Chiều Sâu', desc: 'Tư duy phân tích sắc bén, thích nhìn thẳng vào bản chất vấn đề. Bạn phù hợp vai trò chuyên gia, cố vấn hoặc đầu tư bài bản.', sim: 'Hợp dòng số tinh gọn, độc bản, có điểm nhấn 7, 8, 9 (78, 79, 87, 789).' },
+    8:  { title: 'Nhà Điều Hành & Làm Chủ Tài Chính', desc: 'Bản lĩnh mạnh, tư duy thực chiến và có duyên lớn với kinh doanh, quản trị và tích lũy tài sản.', sim: 'Đây là con số của doanh nhân — cực hợp SIM Lộc Phát, Thiên Y + Diên Niên (68, 86, 888, 6868, 8686) để khẳng định vị thế.' },
+    9:  { title: 'Người Tầm Nhìn Rộng & Nhân Văn', desc: 'Bao dung, có sức ảnh hưởng cộng đồng và luôn hướng tới những giá trị lớn bền vững.', sim: 'Hợp con số đỉnh cao, trường cửu: 9, 8, 6 (19, 89, 98, 999, 689).' },
+    10: { title: 'Người Tiên Phong Bản Lĩnh', desc: 'Độc lập, quyết đoán, dám mở lối đi riêng và xoay chuyển tình thế rất tốt khi vào việc khó.', sim: 'Hợp dòng số dứt khoát, nổi bật uy quyền: 10, 19, 1368, 6886, 8989.' },
+    11: { title: 'Bậc Thầy Trực Giác (Master 11)', desc: 'Cảm nhận con người và thị trường cực nhạy, dễ trở thành người dẫn dắt tinh thần và tạo sức ảnh hưởng lớn.', sim: 'Hợp số thanh thoát, cân bằng năng lượng (11, 13, 68, 86, 99) giúp giữ tâm vững khi làm việc lớn.' },
+    22: { title: 'Bậc Thầy Kiến Tạo Hệ Thống (Master 22)', desc: 'Kết hợp hiếm có giữa tầm nhìn lớn và năng lực thực thi sắc bén. Bạn sinh ra để xây dựng doanh nghiệp và công trình dài hạn.', sim: 'Xứng tầm những cấu trúc SIM đẳng cấp (Tứ quý, Taxi, 6868, 8888, 2268) để đồng bộ vị thế.' },
+    33: { title: 'Bậc Thầy Lan Tỏa Giá Trị (Master 33)', desc: 'Trái tim rộng mở, sức lan tỏa mạnh mẽ và rất có duyên thu hút sự tin yêu từ cộng đồng.', sim: 'Hợp dãy số ấm áp, cát lành và dễ nhớ: 33, 39, 68, 79, 368.' }
+  }
+};
+
+// Tự động lập bảng tra nhanh Bát Cực (O(1)) và nối đủ 64 quẻ cho mục Gieo Quẻ
+(function initDerivedData() {
+  const D = window.THIETKESIM_DATA;
+  D.BAT_CUC_MAP = {};
+  Object.entries(D.BAT_CUC_STARS).forEach(([key, star]) => {
+    star.levels.forEach((pairGroup, idx) => {
+      pairGroup.forEach((pair) => {
+        D.BAT_CUC_MAP[pair] = {
+          key,
+          name: star.name,
+          type: star.type,
+          level: idx + 1, // 1 mạnh nhất -> 4 nhẹ nhất
+          short: star.short,
+          summary: star.summary,
+          advice: star.advice
+        };
+      });
+    });
+  });
+  D.QUE_VUI = Object.values(D.KINH_DICH_64);
+})();
