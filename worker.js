@@ -75,11 +75,8 @@ function validateAndNormalizeMessages(raw) {
       .trim();
 
     if (!text || text.length > MAX_MESSAGE_LENGTH) continue;
-
-    // Bỏ qua các tin nhắn "model" nằm ở đầu (như lời chào mặc định) để tránh lỗi 400 của Gemini
     if (sanitized.length === 0 && item.role !== 'user') continue;
 
-    // Gộp nếu có 2 tin cùng vai trò đứng liền nhau (trường hợp khách gửi lại khi bị lỗi)
     const prev = sanitized[sanitized.length - 1];
     if (prev && prev.role === item.role) {
       prev.parts[0].text += '\n' + text;
@@ -94,7 +91,7 @@ function validateAndNormalizeMessages(raw) {
 async function sendToGoogleSheet(env, payload) {
   if (!env.APPS_SCRIPT_URL) return;
   try {
-    await fetch(env.APPS_SCRIPT_URL, {
+    await fetch(env.APPS_SCRIPT_URL.trim(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -113,40 +110,40 @@ function extractPhoneFromText(text) {
   return matches.find((p) => p !== '0941368888') || null;
 }
 
-async function callGeminiWithFallback(apiKey, contents) {
-  let lastError = 'Lỗi kết nối Gemini AI.';
-  let lastStatus = 500;
+async function callGeminiViaAppsScript(scriptUrl, apiKey, contents) {
+  const res = await fetch(scriptUrl.trim(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'gemini_chat',
+      apiKey,
+      models: MODELS,
+      systemPrompt: SYSTEM_PROMPT,
+      contents,
+    }),
+    redirect: 'follow',
+  });
 
-  for (const model of MODELS) {
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const geminiRes = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents,
-        generationConfig: {
-          temperature: 0.8,
-          topP: 0.95,
-          topK: 40,
-        },
-      }),
-    });
-
-    const data = await geminiRes.json();
-    if (geminiRes.ok) {
-      const replyText =
-        data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') ||
-        'Lâm đã nhận được thông tin, bạn chia sẻ thêm chi tiết để Lâm tư vấn sát nhất nhé!';
-      return { ok: true, text: replyText };
-    }
-
-    lastStatus = geminiRes.status;
-    lastError = `[${model}] ${data?.error?.message || 'Lỗi không xác định'}`;
-    console.error('Gemini API Error:', lastError);
+  const rawText = await res.text();
+  let data;
+  try {
+    data = JSON.parse(rawText);
+  } catch {
+    return {
+      ok: false,
+      status: 502,
+      error: 'Apps Script không trả về JSON. Hãy kiểm tra lại quyền truy cập Web App đã chọn "Bất kỳ ai (Anyone)" và đã tạo bản triển khai mới chưa.',
+    };
   }
 
-  return { ok: false, status: lastStatus, error: lastError };
+  if (data && data.ok) {
+    return { ok: true, text: data.text };
+  }
+  return {
+    ok: false,
+    status: data?.status || 500,
+    error: data?.error || 'Lỗi khi gọi Gemini qua Apps Script.',
+  };
 }
 
 export default {
@@ -187,7 +184,7 @@ export default {
         );
 
         return jsonResponse({ status: 'queued' }, 200);
-      } catch (err) {
+      } catch {
         return jsonResponse({ status: 'error' }, 400);
       }
     }
@@ -195,13 +192,17 @@ export default {
     if (url.pathname === '/api/chat' && request.method === 'POST') {
       try {
         const apiKey = (env.GEMINI_API_KEY || '').trim();
+        const scriptUrl = (env.APPS_SCRIPT_URL || '').trim();
+
         if (!apiKey) {
           return jsonResponse({ error: 'Chưa cấu hình GEMINI_API_KEY trên Cloudflare Worker.' }, 500);
+        }
+        if (!scriptUrl) {
+          return jsonResponse({ error: 'Chưa cấu hình APPS_SCRIPT_URL trên Cloudflare Worker để vượt chặn vùng địa lý.' }, 500);
         }
 
         const body = await request.json();
         const isWelcome = body?.mode === 'welcome';
-
         const contents = isWelcome
           ? [{ role: 'user', parts: [{ text: 'Xin chào Lâm!' }] }]
           : validateAndNormalizeMessages(body?.messages);
@@ -227,7 +228,7 @@ export default {
           }
         }
 
-        const result = await callGeminiWithFallback(apiKey, contents);
+        const result = await callGeminiViaAppsScript(scriptUrl, apiKey, contents);
         if (!result.ok) {
           return jsonResponse({ error: result.error }, result.status);
         }
