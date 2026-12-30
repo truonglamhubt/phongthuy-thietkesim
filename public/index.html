@@ -125,7 +125,7 @@
         <div class="flex items-center justify-between mt-4 px-2">
           <a href="https://thietkesim.vn" target="_blank" rel="noopener" class="flex items-center gap-3 opacity-80 hover:opacity-100 transition">
             <div class="w-8 h-8 rounded-lg bg-black/50 border border-gold-500/30 flex items-center justify-center overflow-hidden font-serif text-gold-500 text-xs font-bold">
-              <img src="https://thietkesim.vn/favicon.ico" alt="Logo" class="w-full h-full object-contain p-1" onerror="this.remove(); this.parentElement.textContent='L';" />
+              <img src="https://thietkesim.vn/favicon.ico" alt="Logo" class="w-full h-full object-contain p-1" onerror="const p=this.parentElement; if(p) p.textContent='L';" />
             </div>
             <p class="text-[10px] font-bold text-white tracking-widest font-display uppercase">thietkesim.vn</p>
           </a>
@@ -595,7 +595,7 @@
       });
     }
 
-    // ================= LOGIC PHÂN TÍCH SỐ ĐIỆN THOẠI =================
+// ================= LOGIC PHÂN TÍCH SỐ ĐIỆN THOẠI =================
     function detectCarrier(digits) {
       const p3 = digits.slice(0, 3);
       for (const [name, list] of Object.entries(window.THIETKESIM_DATA.CARRIERS)) {
@@ -608,7 +608,6 @@
       const tags = [];
       const last6 = digits.slice(-6);
       const last4 = digits.slice(-4);
-      const last3 = digits.slice(-3);
       const last2 = digits.slice(-2);
 
       if (/(\d)\1{4,}$/.test(digits)) tags.push('Ngũ/Lục Quý Đẳng Cấp');
@@ -625,7 +624,9 @@
       if (['68', '86'].includes(last2)) tags.push('Đuôi Lộc Phát');
       if (['39', '79'].includes(last2)) tags.push('Đuôi Thần Tài');
       if (['38', '78'].includes(last2)) tags.push('Đuôi Ông Địa');
-      if (['88', '99', '66'].includes(last2) && !tags.some(t => t.includes('Quý') || t.includes('Tam Hoa'))) tags.push('Đuôi Kép Vượng Khí');
+      if (['88', '99', '66'].includes(last2) && !tags.some(t => t.includes('Quý') || t.includes('Tam Hoa'))) {
+        tags.push('Đuôi Kép Vượng Khí');
+      }
 
       if (tags.length === 0) tags.push('Thế số tự nhiên, hài hòa');
       return tags;
@@ -640,6 +641,109 @@
       return { canChi: `${can} ${chi}`, napAm: napAm.name, hanh: napAm.hanh };
     }
 
+    // Lập Quẻ Kinh Dịch từ SĐT (5 số đầu -> Thượng quái, 5 số cuối -> Hạ quái)
+    function getPhoneHexagram(digits) {
+      const D = window.THIETKESIM_DATA;
+      const mid = Math.floor(digits.length / 2);
+      const sumTop = digits.slice(0, mid).split('').reduce((a, b) => a + Number(b), 0);
+      const sumBot = digits.slice(mid).split('').reduce((a, b) => a + Number(b), 0);
+      const thuong = sumTop % 8 === 0 ? 8 : sumTop % 8;
+      const ha = sumBot % 8 === 0 ? 8 : sumBot % 8;
+      const que = D.KINH_DICH_64[`${thuong}-${ha}`];
+      return {
+        thuong: D.BAT_QUAI[thuong],
+        ha: D.BAT_QUAI[ha],
+        que
+      };
+    }
+
+    // Phân tích Trường phái Bát Cực Linh Số (Du Niên)
+    function analyzeBatCuc(digits) {
+      const D = window.THIETKESIM_DATA;
+      // Bỏ số 0 ở đầu số di động VN để xét trường năng lượng thực
+      const seq = digits.startsWith('0') ? digits.slice(1) : digits;
+      const pairs = [];
+
+      let i = 0;
+      while (i < seq.length - 1) {
+        const a = seq[i];
+        let j = i + 1;
+
+        // Quy tắc số 5 đứng giữa làm cầu nối tăng cường năng lượng
+        let boosted = false;
+        while (j < seq.length && seq[j] === '5') {
+          boosted = true;
+          j++;
+        }
+
+        if (a === '0' || a === '5') {
+          const b = seq[i + 1];
+          const label = a === '0' || b === '0' ? 'Phục Vị (Ẩn tàng)' : 'Phục Vị (Cầu nối)';
+          pairs.push({
+            raw: a + b,
+            name: label,
+            type: 'Cát Tinh',
+            level: 3,
+            note: a === '0' || b === '0' ? 'Số 0 làm dịu/ẩn năng lượng cặp số liền kề.' : 'Số 5 giúp hiển lộ và kết nối trường khí.'
+          });
+          i++;
+          continue;
+        }
+
+        if (j >= seq.length) {
+          pairs.push({
+            raw: seq.slice(i),
+            name: 'Phục Vị (Hiển lộ)',
+            type: 'Cát Tinh',
+            level: 2,
+            note: 'Số 5 đứng cuối nhấn mạnh năng lượng đứng ngay trước nó.'
+          });
+          break;
+        }
+
+        const b = seq[j];
+        if (b === '0') {
+          pairs.push({
+            raw: seq.slice(i, j + 1),
+            name: 'Phục Vị (Ẩn tàng)',
+            type: 'Cát Tinh',
+            level: 4,
+            note: 'Số 0 làm thu ẩn năng lượng, thiên về nội tâm và kín đáo.'
+          });
+          i = j;
+          continue;
+        }
+
+        const info = D.BAT_CUC_MAP[a + b];
+        if (info) {
+          pairs.push({
+            raw: seq.slice(i, j + 1),
+            name: boosted ? `${info.name} (Cường hóa)` : info.name,
+            baseName: info.name,
+            type: info.type,
+            level: boosted ? Math.max(1, info.level - 1) : info.level,
+            short: info.short,
+            summary: info.summary,
+            advice: info.advice
+          });
+        }
+        i = j;
+      }
+
+      const catCount = pairs.filter((p) => p.type === 'Cát Tinh').length;
+      const hungCount = pairs.length - catCount;
+      const tailStar = pairs[pairs.length - 1] || null;
+
+      let lamVerdict = '';
+      if (tailStar && tailStar.type === 'Cát Tinh') {
+        lamVerdict = `Cụm đuôi khép lại bằng <strong>${tailStar.name}</strong> (${tailStar.raw}) — điểm cộng rất sáng giúp tụ khí và giữ thành quả. ${tailStar.advice || ''}`;
+      } else if (tailStar) {
+        lamVerdict = `Cụm đuôi rơi vào <strong>${tailStar.name}</strong> (${tailStar.raw}): ${tailStar.summary} ${tailStar.advice}`;
+      }
+
+      return { pairs, catCount, hungCount, tailStar, lamVerdict };
+    }
+
     function analyzePhone(e) {
       e.preventDefault();
       const raw = document.getElementById('simPhone').value.replace(/\D/g, '');
@@ -647,7 +751,7 @@
       const gender = document.getElementById('simGender').value;
 
       if (raw.length < 9 || raw.length > 11) {
-        alert('Vui lòng nhập số điện thoại hợp lệ (10 số).');
+        alert('Bạn nhập giúp Lâm đủ số điện thoại hợp lệ (10 số) nhé.');
         return;
       }
 
@@ -656,61 +760,77 @@
       const sum = raw.split('').reduce((a, b) => a + Number(b), 0);
       const nut = sum % 10 === 0 ? 10 : sum % 10;
 
-      // Âm dương (chẵn = âm, lẻ = dương)
+      // Âm dương
       const even = raw.split('').filter((d) => Number(d) % 2 === 0).length;
       const odd = raw.length - even;
       const yinYangStatus = Math.abs(even - odd) <= 2 ? 'Cân bằng tốt' : 'Hơi lệch Âm/Dương';
 
-      // 80 Linh số (4 số cuối chia 80)
+      // 80 Linh Số
       const last4Num = parseInt(raw.slice(-4), 10);
       const rem = last4Num % 80;
       const linhSoKey = rem === 0 ? 80 : rem;
       const linhSo = D.LINH_SO_80[linhSoKey];
 
-      // Ngũ hành số (dựa trên số cuối kết hợp tổng nút)
+      // 64 Quẻ Kinh Dịch của SĐT
+      const hex = getPhoneHexagram(raw);
+
+      // Bát Cực Linh Số (Du Niên)
+      const batCuc = analyzeBatCuc(raw);
+
+      // Ngũ hành số & Bản mệnh
       const simHanh = D.DIGIT_HANH[raw[raw.length - 1]];
       let menhInfo = null;
-      let relationText = 'Nhập thêm năm sinh để đối chiếu Ngũ hành Tương Sinh / Tương Khắc với bản mệnh.';
-      let relationScore = 2;
+      let relationText = 'Bạn nhập thêm năm sinh để Lâm đối chiếu Ngũ hành Tương Sinh / Tương Khắc với bản mệnh chuẩn hơn nhé.';
+      let relationScore = 1.6;
 
       if (!isNaN(yearVal) && yearVal >= 1940 && yearVal <= 2025) {
         menhInfo = getCanChiNapAm(yearVal);
         if (D.TUONG_SINH[simHanh] === menhInfo.hanh) {
-          relationText = `Số hành <strong>${simHanh}</strong> tương sinh bản mệnh <strong>${menhInfo.hanh}</strong> — Rất tốt, bổ trợ năng lượng cho gia chủ.`;
-          relationScore = 3;
+          relationText = `Hành đuôi số <strong>${simHanh}</strong> tương sinh bản mệnh <strong>${menhInfo.hanh}</strong> — Rất thuận, nâng đỡ tốt cho chủ nhân.`;
+          relationScore = 2.4;
         } else if (simHanh === menhInfo.hanh) {
-          relationText = `Số hành <strong>${simHanh}</strong> tương hòa bản mệnh <strong>${menhInfo.hanh}</strong> — Vững vàng, ổn định.`;
-          relationScore = 2.5;
+          relationText = `Hành đuôi số <strong>${simHanh}</strong> tương hòa bản mệnh <strong>${menhInfo.hanh}</strong> — Vững vàng, ổn định.`;
+          relationScore = 2.0;
         } else if (D.TUONG_SINH[menhInfo.hanh] === simHanh) {
-          relationText = `Bản mệnh <strong>${menhInfo.hanh}</strong> sinh xuất cho số hành <strong>${simHanh}</strong> — Dùng được nhưng hơi hao tâm lực.`;
-          relationScore = 1.5;
+          relationText = `Bản mệnh <strong>${menhInfo.hanh}</strong> sinh xuất cho hành số <strong>${simHanh}</strong> — Dùng ổn nhưng đôi khi hơi tốn tâm sức.`;
+          relationScore = 1.3;
         } else if (D.TUONG_KHAC[simHanh] === menhInfo.hanh) {
-          relationText = `Số hành <strong>${simHanh}</strong> khắc bản mệnh <strong>${menhInfo.hanh}</strong> — Chưa thuận khí, nên cân nhắc thiết kế số bổ trợ hơn.`;
-          relationScore = 0.5;
+          relationText = `Hành số <strong>${simHanh}</strong> khắc bản mệnh <strong>${menhInfo.hanh}</strong> — Trường khí chưa thật thuận, nên cân nhắc thiết kế số bổ trợ hơn.`;
+          relationScore = 0.6;
         } else {
-          relationText = `Bản mệnh <strong>${menhInfo.hanh}</strong> chế ngự số hành <strong>${simHanh}</strong> — Mức trung bình khá.`;
-          relationScore = 1.8;
+          relationText = `Bản mệnh <strong>${menhInfo.hanh}</strong> chế ngự hành số <strong>${simHanh}</strong> — Mức trung bình khá, bạn đủ bản lĩnh làm chủ số này.`;
+          relationScore = 1.5;
         }
       }
 
       const patterns = detectPatterns(raw);
 
-      // Tính điểm tổng quan thang 10
-      let score = 4.5;
-      score += relationScore;
-      if (linhSo.t === 'Đại Cát') score += 1.8;
-      else if (linhSo.t === 'Cát') score += 1.3;
-      else if (linhSo.t === 'Bình') score += 0.8;
-      if (Math.abs(even - odd) <= 2) score += 0.5;
-      if (nut >= 7) score += 0.4;
-      score = Math.min(9.8, Math.max(4.0, Number(score.toFixed(1))));
+      // Chấm điểm tổng hợp đa trường phái (thang 10)
+      let score = 3.2 + relationScore;
+      if (hex.que.tag === 'Đại Cát') score += 1.4;
+      else if (hex.que.tag === 'Cát') score += 1.1;
+      else if (hex.que.tag === 'Bình' || hex.que.tag === 'Chiêm Nghiệm') score += 0.7;
+      else score += 0.3;
 
-      const badgeColor =
-        linhSo.t.includes('Cát') ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-        : linhSo.t === 'Bình' ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+      if (batCuc.tailStar && batCuc.tailStar.type === 'Cát Tinh') score += 1.1;
+      else score += 0.4;
+      if (batCuc.catCount >= batCuc.hungCount) score += 0.5;
+
+      if (linhSo.t === 'Đại Cát') score += 0.9;
+      else if (linhSo.t === 'Cát') score += 0.7;
+      else if (linhSo.t === 'Bình') score += 0.4;
+
+      if (Math.abs(even - odd) <= 2) score += 0.3;
+      score = Math.min(9.8, Math.max(4.2, Number(score.toFixed(1))));
+
+      const tagClass = (t) =>
+        t.includes('Cát') ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+        : (t === 'Bình' || t === 'Chiêm Nghiệm') ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
         : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
 
-      state.lastAnalysisPrompt = `Lâm thẩm định chuyên sâu giúp mình số ${raw} (${carrier}, tổng ${nut} nút, Âm/Dương ${even}/${odd}, 80 Linh Số ứng số ${linhSoKey} - ${linhSo.t}, thế số: ${patterns.join(', ')}). ${menhInfo ? `Mình sinh năm ${yearVal} (${menhInfo.canChi} - ${menhInfo.napAm}), giới tính ${gender}.` : `Giới tính ${gender}.`} Nhờ Lâm luận thêm Kinh Dịch và tư vấn theo 3 Trụ Cột Vàng nhé!`;
+      const batCucSummaryText = batCuc.pairs.map((p) => `${p.raw}:${p.name}`).join(' -> ');
+
+      state.lastAnalysisPrompt = `Lâm thẩm định chuyên sâu giúp mình số ${raw} (${carrier}, tổng ${nut} nút, Âm/Dương ${even}/${odd}, Quẻ Kinh Dịch #${hex.que.id} ${hex.que.name} - ${hex.que.tag}, Bát Cực Linh Số: ${batCucSummaryText}, 80 Linh Số ứng số ${linhSoKey} - ${linhSo.t}, thế số: ${patterns.join(', ')}). ${menhInfo ? `Mình sinh năm ${yearVal} (${menhInfo.canChi} - ${menhInfo.napAm}), giới tính ${gender}.` : `Giới tính ${gender}.`} Nhờ Lâm luận tổng thể và tư vấn giải pháp theo 3 Trụ Cột Vàng nhé!`;
 
       const resBox = document.getElementById('simResult');
       resBox.classList.remove('hidden');
@@ -718,40 +838,64 @@
         <div class="p-6 rounded-3xl bg-[#0a192f] border border-gold-500/30 shadow-2xl space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gold-500/15">
             <div>
-              <div class="text-[11px] text-gold-400 uppercase tracking-widest font-bold">${carrier} • Tổng ${nut} nút</div>
+              <div class="text-[11px] text-gold-400 uppercase tracking-widest font-bold">${carrier} • Tổng ${nut} nút • ${even} Âm / ${odd} Dương</div>
               <div class="text-2xl lg:text-3xl font-display font-extrabold text-white tracking-wider mt-1">${raw.replace(/(\d{4})(\d{3})(\d+)/, '$1.$2.$3')}</div>
             </div>
-            <div class="flex items-center gap-3">
-              <div class="text-right">
-                <div class="text-[10px] uppercase tracking-widest text-gray-400">Điểm tổng quan</div>
-                <div class="text-3xl font-display font-extrabold text-gold-400">${score}<span class="text-sm text-gray-400">/10</span></div>
-              </div>
+            <div class="text-left sm:text-right">
+              <div class="text-[10px] uppercase tracking-widest text-gray-400">Điểm thẩm định tổng hợp</div>
+              <div class="text-3xl font-display font-extrabold text-gold-400">${score}<span class="text-sm text-gray-400">/10</span></div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+            <!-- 1. Ngũ hành -->
             <div class="p-4 rounded-2xl bg-[#050a14] border border-gold-500/15 space-y-1.5">
-              <div class="text-gold-400 font-bold uppercase tracking-wider text-[10px]">1. Ngũ Hành & Bản Mệnh</div>
+              <div class="text-gold-400 font-bold uppercase tracking-wider text-[10px]">1. Bản Mệnh & Ngũ Hành (Gốc)</div>
               ${menhInfo ? `<div class="text-white font-semibold">${menhInfo.canChi} • ${menhInfo.napAm} (${menhInfo.hanh})</div>` : ''}
               <p class="text-gray-300 leading-relaxed">${relationText}</p>
             </div>
 
+            <!-- 2. Quẻ Kinh Dịch 64 quẻ -->
+            <div class="p-4 rounded-2xl bg-[#050a14] border border-gold-500/15 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-gold-400 font-bold uppercase tracking-wider text-[10px]">2. Kinh Dịch (Quẻ #${hex.que.id})</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${tagClass(hex.que.tag)}">${hex.que.tag}</span>
+              </div>
+              <div class="text-white font-semibold">${hex.que.name} <span class="text-gray-400 font-normal">(${hex.thuong.symbol} ${hex.thuong.name} / ${hex.ha.symbol} ${hex.ha.name})</span></div>
+              <p class="text-gray-300 leading-relaxed">${hex.que.msg}</p>
+            </div>
+
+            <!-- 3. Bát Cực Linh Số (Du Niên) - Full width -->
+            <div class="md:col-span-2 p-4 rounded-2xl bg-[#050a14] border border-gold-500/20 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-gold-400 font-bold uppercase tracking-wider text-[10px]">3. Bát Cực Linh Số (Du Niên)</span>
+                <span class="text-[11px] text-gray-300">Tỷ lệ từ trường: <strong class="text-emerald-300">${batCuc.catCount} Cát</strong> / <strong class="text-rose-300">${batCuc.hungCount} Hung</strong></span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${batCuc.pairs.map((p) => `
+                  <div class="px-2.5 py-1.5 rounded-xl border text-[11px] ${p.type === 'Cát Tinh' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-200'}">
+                    <span class="font-bold text-white">${p.raw}</span> • ${p.name}
+                  </div>
+                `).join('')}
+              </div>
+              <p class="text-gray-300 leading-relaxed border-t border-white/10 pt-2.5">
+                <strong class="text-gold-300">Góc nhìn của Lâm:</strong> ${batCuc.lamVerdict}
+              </p>
+            </div>
+
+            <!-- 4. 80 Linh Số -->
             <div class="p-4 rounded-2xl bg-[#050a14] border border-gold-500/15 space-y-1.5">
               <div class="flex items-center justify-between">
-                <span class="text-gold-400 font-bold uppercase tracking-wider text-[10px]">2. Bảng 80 Linh Số (Số ${linhSoKey})</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeColor}">${linhSo.t}</span>
+                <span class="text-gold-400 font-bold uppercase tracking-wider text-[10px]">4. 80 Linh Số (Ứng số ${linhSoKey})</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${tagClass(linhSo.t)}">${linhSo.t}</span>
               </div>
               <p class="text-gray-300 leading-relaxed">${linhSo.d}</p>
             </div>
 
+            <!-- 5. Phân tích Ngọn (Thế số hiện đại) -->
             <div class="p-4 rounded-2xl bg-[#050a14] border border-gold-500/15 space-y-1.5">
-              <div class="text-gold-400 font-bold uppercase tracking-wider text-[10px]">3. Âm Dương Tương Phối</div>
-              <div class="text-white font-semibold">${even} số Chẵn (Âm) / ${odd} số Lẻ (Dương) — ${yinYangStatus}</div>
-              <p class="text-gray-400">Hành đuôi số: <strong class="text-gold-200">${simHanh}</strong></p>
-            </div>
-
-            <div class="p-4 rounded-2xl bg-[#050a14] border border-gold-500/15 space-y-1.5">
-              <div class="text-gold-400 font-bold uppercase tracking-wider text-[10px]">4. Phân Tích "Ngọn" (Thế Số Hiện Đại)</div>
+              <div class="text-gold-400 font-bold uppercase tracking-wider text-[10px]">5. Phân Tích "Ngọn" (Thế Số Ngoại Giao)</div>
+              <div class="text-gray-300">Âm Dương: <strong class="text-white">${yinYangStatus}</strong> • Đuôi hành <strong class="text-gold-200">${simHanh}</strong></div>
               <div class="flex flex-wrap gap-1.5 pt-1">
                 ${patterns.map(p => `<span class="px-2.5 py-1 rounded-lg bg-gold-500/15 border border-gold-500/30 text-gold-200 font-semibold">${p}</span>`).join('')}
               </div>
@@ -759,7 +903,7 @@
           </div>
 
           <p class="text-[11px] italic text-gray-400 text-center">
-            "Những con số dù tính theo cách nào cũng chỉ mang tính chiêm nghiệm. Phong thủy thực sự nằm ở sự hài hòa giữa con số và cái tâm của người dùng."
+            "Bạn biết đấy, những con số này dù tính theo cách nào thì kết quả cũng chỉ mang tính chất chiêm nghiệm. Phong thủy thực sự nằm ở sự hài hòa giữa con số và cái tâm của người dùng."
           </p>
 
           <div class="flex flex-col sm:flex-row gap-3 pt-1">
@@ -767,12 +911,131 @@
               <i data-lucide="sparkles" class="w-4 h-4"></i> Nhờ Chuyên gia Lâm luận sâu bằng AI
             </button>
             <a href="https://thietkesim.vn" target="_blank" rel="noopener" class="px-5 py-3.5 rounded-xl bg-white/5 hover:bg-gold-500/10 border border-gold-500/30 text-gold-300 font-bold text-xs uppercase tracking-wider text-center transition">
-              Xem kho SIM đẹp
+              Xem kho SIM tại thietkesim.vn
             </a>
           </div>
         </div>
       `;
       lucide.createIcons();
+
+      // Lưu ngầm số điện thoại khách vừa tra cứu về Google Sheets
+      fetch('/api/log-sim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone: raw,
+          birthInfo: menhInfo ? `${yearVal} - ${menhInfo.canChi} (${menhInfo.napAm})` : (yearVal || ''),
+          gender: gender,
+          carrier: carrier,
+          scoreInfo: `${score}/10 | Quẻ ${hex.que.name} (${hex.que.tag}) | Linh số ${linhSoKey}`,
+          note: `Bát Cực: ${batCucSummaryText} | Thế số: ${patterns.join(', ')}`
+        })
+      }).catch(() => {});
+    }
+
+    function askAiWithLastAnalysis() {
+      if (!state.lastAnalysisPrompt) return;
+      usePrompt(state.lastAnalysisPrompt);
+    }
+
+    // ================= LOGIC BÓI VUI (ĐỦ 64 QUẺ KINH DỊCH) =================
+    function drawHexagram() {
+      const list = window.THIETKESIM_DATA.QUE_VUI;
+      const q = list[Math.floor(Math.random() * list.length)];
+      const box = document.getElementById('hexagramResult');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <span class="text-[10px] uppercase tracking-widest text-gray-400">Quẻ số ${q.id}/64 ứng nghiệm hôm nay</span>
+              <h3 class="font-serif text-xl font-bold text-gold-300">${q.name}</h3>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-300 text-xs font-bold">${q.tag}</span>
+          </div>
+          <p class="text-sm text-gray-200 leading-relaxed">${q.msg}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs pt-1">
+            <div class="p-3 rounded-xl bg-[#050a14] border border-gold-500/15"><strong class="text-gold-400 block mb-0.5">Công danh & Quản trị</strong>${q.career}</div>
+            <div class="p-3 rounded-xl bg-[#050a14] border border-gold-500/15"><strong class="text-gold-400 block mb-0.5">Tài chính & Dòng tiền</strong>${q.wealth}</div>
+            <div class="p-3 rounded-xl bg-[#050a14] border border-gold-500/15"><strong class="text-gold-400 block mb-0.5">Cặp số gợi ý của Lâm</strong><span class="text-base font-bold text-white">${q.lucky}</span></div>
+          </div>
+          <button onclick="usePrompt('Hôm nay mình vừa gieo được Quẻ #${q.id} ${q.name} (${q.tag}), cặp số gợi ý ${q.lucky}. Lâm phân tích sâu thêm góc nhìn thực tế cho công việc và năng lượng số của mình nhé!')" class="text-xs text-gold-400 hover:text-gold-300 font-semibold underline cursor-pointer pt-1">
+            → Nhờ Chuyên gia Lâm luận giải Quẻ ${q.name} sâu hơn
+          </button>
+        </div>
+      `;
+    }
+
+    function calcNumerology(e) {
+      e.preventDefault();
+      const dob = document.getElementById('numDob').value;
+      if (!dob) return;
+      const digits = dob.replace(/\D/g, '').split('').map(Number);
+      let sum = digits.reduce((a, b) => a + b, 0);
+      while (sum > 11 && sum !== 22 && sum !== 33) {
+        sum = String(sum).split('').reduce((a, b) => a + Number(b), 0);
+      }
+      const info = window.THIETKESIM_DATA.NUMEROLOGY[sum] || window.THIETKESIM_DATA.NUMEROLOGY[10];
+      const box = document.getElementById('numerologyResult');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row gap-4 items-start">
+          <div class="w-16 h-16 rounded-2xl gold-gradient text-black flex flex-col items-center justify-center shrink-0 shadow-lg">
+            <span class="text-[9px] uppercase font-bold tracking-wider">Số</span>
+            <span class="text-2xl font-display font-extrabold leading-none">${sum}</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <h3 class="font-serif text-base font-bold text-gold-300">${info.title}</h3>
+            <p class="text-gray-200 leading-relaxed">${info.desc}</p>
+            <div class="p-3 rounded-xl bg-[#050a14] border border-gold-500/20 text-gold-200">
+              <strong>Tư vấn SIM từ Lâm:</strong> ${info.sim}
+            </div>
+            <button onclick="usePrompt('Mình sinh ngày ${dob}, Thần số học là Con số chủ đạo ${sum} (${info.title}). Lâm thiết kế giúp mình định hướng chọn số SIM phù hợp 3 Trụ Cột Vàng nhé!')" class="text-xs text-gold-400 hover:text-gold-300 font-semibold underline cursor-pointer">
+              → Nhờ Lâm thiết kế SIM hợp Con số chủ đạo ${sum}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function calcNameMatch(e) {
+      e.preventDefault();
+      const n1 = document.getElementById('nameOne').value.trim();
+      const n2 = document.getElementById('nameTwo').value.trim();
+      if (!n1 || !n2) return;
+
+      const hash = (str) =>
+        str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+
+      const score = 68 + ((hash(n1) * 7 + hash(n2) * 13) % 31);
+      const comment =
+        score >= 90 ? 'Tần số cộng hưởng cực mạnh — Đồng hành làm việc lớn hay gắn bó dài lâu đều rất thuận, đúng kiểu "đồng thanh tương ứng".'
+        : score >= 80 ? 'Tương hợp cao — Biết tôn trọng thế mạnh của nhau và minh bạch ngay từ đầu sẽ tạo nên giá trị bền vững.'
+        : 'Bổ trợ cho nhau khá thú vị — Khác biệt tạo góc nhìn đa chiều, càng trao đổi thẳng thắn càng hiểu và tin cậy nhau hơn.';
+
+      const box = document.getElementById('nameMatchResult');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[#050a14] border border-gold-500/20">
+          <div class="space-y-1">
+            <div class="text-xs text-gold-300 font-bold">${n1} & ${n2}</div>
+            <p class="text-xs text-gray-300 leading-relaxed">${comment}</p>
+          </div>
+          <div class="text-2xl font-display font-extrabold text-gold-400 shrink-0">${score}%</div>
+        </div>
+      `;
+    }
+
+    function openContactModal() { document.getElementById('contactModal').classList.remove('hidden'); }
+    function openInfoModal() { document.getElementById('infoModal').classList.remove('hidden'); }
+    function closeModals() {
+      document.getElementById('contactModal').classList.add('hidden');
+      document.getElementById('infoModal').classList.add('hidden');
+    }
+
+    initChat();
+    lucide.createIcons();
     }
 
     function askAiWithLastAnalysis() {
